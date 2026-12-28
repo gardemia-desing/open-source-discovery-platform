@@ -220,6 +220,35 @@ describe("filterProjects", () => {
     expect(filterProjects(fixtures, { q: "" })).toEqual(fixtures);
   });
 
+  it("matches search words in any order", () => {
+    expect(
+      filterProjects(fixtures, { q: "alpha tool" }).map((p) => p.slug),
+    ).toEqual(["alpha-tool"]);
+    expect(
+      filterProjects(fixtures, { q: "tool alpha" }).map((p) => p.slug),
+    ).toEqual(["alpha-tool"]);
+  });
+
+  it("ignores extra spaces in q", () => {
+    expect(
+      filterProjects(fixtures, { q: "  alpha    tool  " }).map((p) => p.slug),
+    ).toEqual(["alpha-tool"]);
+    expect(filterProjects(fixtures, { q: "   " })).toEqual(fixtures);
+  });
+
+  it("searches by the GitHub owner's name", () => {
+    expect(
+      filterProjects(fixtures, { q: "octocat alpha" }).map((p) => p.slug),
+    ).toEqual(["alpha-tool"]);
+    expect(
+      filterProjects(fixtures, { q: "alpha octocat" }).map((p) => p.slug),
+    ).toEqual(["alpha-tool"]);
+  });
+
+  it("returns nothing when a search word does not match", () => {
+    expect(filterProjects(fixtures, { q: "alpha missingword" })).toEqual([]);
+  });
+
   it("combines filters with AND", () => {
     expect(
       filterProjects(fixtures, {

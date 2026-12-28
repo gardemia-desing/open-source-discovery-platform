@@ -66,7 +66,8 @@ export function filterProjects(
   items: readonly Project[],
   filters: ProjectFilterValues,
 ): Project[] {
-  const q = filters.q?.toLowerCase();
+  const searchWords =
+    filters.q?.trim().toLowerCase().split(/\s+/).filter(Boolean) ?? [];
   const filterLanguage = filters.language?.toLowerCase();
   const filterTopic = filters.topic?.toLowerCase();
   return items.filter((project) => {
@@ -78,16 +79,17 @@ export function filterProjects(
     )
       return false;
     if (filters.help && !project.helpTypes.includes(filters.help)) return false;
-    if (q) {
+    if (searchWords.length > 0) {
       const haystack = [
         project.name,
         project.description,
         project.language ?? "",
+        getRepoDetails(project.repoUrl).owner,
         ...project.topics,
       ]
         .join(" ")
         .toLowerCase();
-      if (!haystack.includes(q)) return false;
+      if (!searchWords.every((word) => haystack.includes(word))) return false;
     }
     return true;
   });
