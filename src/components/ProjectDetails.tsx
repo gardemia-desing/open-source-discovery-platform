@@ -7,6 +7,7 @@ import {
   getIssuesUrl,
   getProjectBySlug,
   getProjectPath,
+  getProjectStructuredData,
   getRepoDetails,
 } from "@/lib/projects";
 import { siteUrl } from "@/lib/site";
@@ -55,12 +56,7 @@ export async function ProjectDetails({
       <JsonLd
         data={{
           "@context": "https://schema.org",
-          "@type": "SoftwareSourceCode",
-          name: project.name,
-          description: project.description,
-          codeRepository: project.repoUrl,
-          url: `${siteUrl}${getProjectPath(project)}`,
-          keywords: project.topics,
+          ...getProjectStructuredData(project),
         }}
       />
       <nav aria-label="Breadcrumb" className="mb-4 text-sm">
