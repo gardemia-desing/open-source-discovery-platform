@@ -6,8 +6,9 @@ import { ProjectList } from "@/components/ProjectList";
 import { ProjectsBrowser } from "@/components/ProjectsBrowser";
 import {
   getProjectLanguages,
-  getProjectTopics,
   getProjects,
+  getProjectStructuredData,
+  getProjectTopics,
 } from "@/lib/projects";
 
 export const metadata: Metadata = {
@@ -28,12 +29,7 @@ export default function Projects() {
           itemListElement: projects.map((project, index) => ({
             "@type": "ListItem",
             position: index + 1,
-            item: {
-              "@type": "SoftwareSourceCode",
-              name: project.name,
-              description: project.description,
-              codeRepository: project.repoUrl,
-            },
+            item: getProjectStructuredData(project),
           })),
         }}
       />
