@@ -5,6 +5,7 @@ import {
   getProjectBySlug,
   getProjectPath,
   getProjects,
+  getProjectStructuredData,
   getProjectLanguages,
   getProjectTopics,
   getRepoDetails,
@@ -94,6 +95,34 @@ describe("getProjectBySlug", () => {
 describe("getProjectPath", () => {
   it("returns the project's path", () => {
     expect(getProjectPath(fixtures[0])).toBe("/projects/alpha-tool");
+  });
+});
+
+describe("getProjectStructuredData", () => {
+  it("includes the project's page, topics and language", () => {
+    expect(getProjectStructuredData(fixtures[0])).toEqual({
+      "@type": "SoftwareSourceCode",
+      name: "Alpha Tool",
+      description: "A fast CLI tool",
+      codeRepository: "https://github.com/octocat/alpha-tool",
+      url: "https://open-source-discovery-platform.vercel.app/projects/alpha-tool",
+      keywords: ["cli", "tooling"],
+      programmingLanguage: "TypeScript",
+    });
+  });
+
+  it("leaves out programmingLanguage when the listing has no language", () => {
+    const data = getProjectStructuredData(fixtures[2]);
+
+    expect(data).toEqual({
+      "@type": "SoftwareSourceCode",
+      name: "Gamma Lib",
+      description: "Library for parsing",
+      codeRepository: "https://github.com/octocat/gamma-lib",
+      url: "https://open-source-discovery-platform.vercel.app/projects/gamma-lib",
+      keywords: ["parser"],
+    });
+    expect(data).not.toHaveProperty("programmingLanguage");
   });
 });
 

@@ -1,5 +1,6 @@
 ﻿import projectsData from "@/data/projects.json";
 import { helpTypes, type HelpType } from "@/lib/listingRules";
+import { siteUrl } from "@/lib/site";
 
 export type { HelpType } from "@/lib/listingRules";
 
@@ -120,6 +121,20 @@ export function getProjectBySlug(
 
 export function getProjectPath(project: Pick<Project, "slug">): string {
   return `/projects/${project.slug}`;
+}
+
+// Shared by the projects list and each project's own page, so both give
+// search engines the same structured data for a project.
+export function getProjectStructuredData(project: Project) {
+  return {
+    "@type": "SoftwareSourceCode",
+    name: project.name,
+    description: project.description,
+    codeRepository: project.repoUrl,
+    url: `${siteUrl}${getProjectPath(project)}`,
+    keywords: project.topics,
+    ...(project.language ? { programmingLanguage: project.language } : {}),
+  };
 }
 
 export function getRepoDetails(repoUrl: string): {
