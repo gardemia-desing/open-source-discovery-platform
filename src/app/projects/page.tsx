@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ProjectFilters } from "@/components/ProjectFilters";
 import { ProjectList } from "@/components/ProjectList";
 import { ProjectsBrowser } from "@/components/ProjectsBrowser";
 import {
@@ -9,6 +10,7 @@ import {
   getProjects,
   getProjectStructuredData,
   getProjectTopics,
+  type Project,
 } from "@/lib/projects";
 import { feedAlternates, sharedOpenGraph } from "@/lib/site";
 
@@ -27,6 +29,32 @@ export const metadata: Metadata = {
     description,
   },
 };
+
+// Shown while ProjectsBrowser loads, and when JavaScript is off. It mirrors
+// ProjectsBrowser's layout — the same filter bar turned off, room for the
+// project count, and the same gaps above the cards — so the cards stay in
+// the same place when the live version replaces it.
+function ProjectsFallback({
+  projects,
+  languages,
+  topics,
+}: {
+  projects: readonly Project[];
+  languages: readonly string[];
+  topics: readonly string[];
+}) {
+  return (
+    <>
+      <ProjectFilters disabled languages={languages} topics={topics} />
+      <p className="mt-4 text-sm text-slate-700">
+        {projects.length} {projects.length === 1 ? "project" : "projects"} found
+      </p>
+      <div className="mt-8">
+        <ProjectList projects={projects} />
+      </div>
+    </>
+  );
+}
 
 export default function Projects() {
   const projects = getProjects();
@@ -68,7 +96,15 @@ export default function Projects() {
           </p>
         </div>
       ) : (
-        <Suspense fallback={<ProjectList projects={projects} />}>
+        <Suspense
+          fallback={
+            <ProjectsFallback
+              projects={projects}
+              languages={languages}
+              topics={topics}
+            />
+          }
+        >
           <ProjectsBrowser
             projects={projects}
             languages={languages}

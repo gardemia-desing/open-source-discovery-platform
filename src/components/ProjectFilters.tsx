@@ -3,25 +3,43 @@
 import { helpTypeLabels, helpTypes } from "@/lib/listingRules";
 import type { ProjectFilterValues } from "@/lib/projectHelpers";
 
-export interface ProjectFiltersProps {
-  searchInputRef: React.Ref<HTMLInputElement>;
+interface ProjectFiltersBaseProps {
   languages: readonly string[];
   topics: readonly string[];
-  selected: ProjectFilterValues;
-  onChange: (patch: Partial<ProjectFilterValues>) => void;
-  onClear: () => void;
 }
 
+// The disabled version is the loading fallback on the projects page: the
+// same bar, turned off until the page is ready, so it needs no handlers
+// (a server component couldn't pass them anyway).
+export type ProjectFiltersProps = ProjectFiltersBaseProps &
+  (
+    | {
+        disabled?: false;
+        searchInputRef: React.Ref<HTMLInputElement>;
+        selected: ProjectFilterValues;
+        onChange: (patch: Partial<ProjectFilterValues>) => void;
+        onClear: () => void;
+      }
+    | {
+        disabled: true;
+        searchInputRef?: never;
+        selected?: ProjectFilterValues;
+        onChange?: never;
+        onClear?: never;
+      }
+  );
+
 const controlClassName =
-  "w-full rounded border border-[var(--filter-control-border)] bg-white px-3 py-2 text-base md:text-sm text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600";
+  "w-full rounded border border-[var(--filter-control-border)] bg-white px-3 py-2 text-base md:text-sm text-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function ProjectFilters({
   searchInputRef,
   languages,
   topics,
-  selected,
+  selected = {},
   onChange,
   onClear,
+  disabled = false,
 }: ProjectFiltersProps) {
   return (
     <div className="rounded-lg border border-[var(--filter-bar-border)] bg-[var(--filter-bar)] p-4">
@@ -39,8 +57,9 @@ export function ProjectFilters({
             name="project-filter-q"
             type="search"
             className={controlClassName}
+            disabled={disabled}
             value={selected.q ?? ""}
-            onChange={(e) => onChange({ q: e.target.value })}
+            onChange={(e) => onChange?.({ q: e.target.value })}
           />
         </div>
 
@@ -55,8 +74,9 @@ export function ProjectFilters({
             id="project-filter-language"
             name="project-filter-language"
             className={controlClassName}
+            disabled={disabled}
             value={selected.language ?? ""}
-            onChange={(e) => onChange({ language: e.target.value })}
+            onChange={(e) => onChange?.({ language: e.target.value })}
           >
             <option value="">All languages</option>
             {languages.map((language) => (
@@ -78,9 +98,10 @@ export function ProjectFilters({
             id="project-filter-help"
             name="project-filter-help"
             className={controlClassName}
+            disabled={disabled}
             value={selected.help ?? ""}
             onChange={(e) =>
-              onChange({
+              onChange?.({
                 help: (e.target.value ||
                   undefined) as ProjectFilterValues["help"],
               })
@@ -106,8 +127,9 @@ export function ProjectFilters({
             id="project-filter-topic"
             name="project-filter-topic"
             className={controlClassName}
+            disabled={disabled}
             value={selected.topic ?? ""}
-            onChange={(e) => onChange({ topic: e.target.value })}
+            onChange={(e) => onChange?.({ topic: e.target.value })}
           >
             <option value="">All topics</option>
             {topics.map((topic) => (
@@ -122,7 +144,8 @@ export function ProjectFilters({
       <div className="mt-4">
         <button
           type="button"
-          className="link text-sm font-medium"
+          className="link text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60"
+          disabled={disabled}
           onClick={onClear}
         >
           Clear filters
