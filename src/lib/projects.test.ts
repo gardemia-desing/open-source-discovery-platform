@@ -5,6 +5,7 @@ import {
   getProjectBySlug,
   getProjectPath,
   getProjects,
+  getProjectSearchDescription,
   getProjectStructuredData,
   getProjectLanguages,
   getProjectTopics,
@@ -96,6 +97,42 @@ describe("getProjectBySlug", () => {
 describe("getProjectPath", () => {
   it("returns the project's path", () => {
     expect(getProjectPath(fixtures[0])).toBe("/projects/alpha-tool");
+  });
+});
+
+describe("getProjectSearchDescription", () => {
+  it("leads with the help needed, then the description unchanged", () => {
+    expect(
+      getProjectSearchDescription({
+        description: "A musical match-3 game.",
+        helpTypes: ["code", "design", "testing"],
+      }),
+    ).toBe("Help needed: code, design and testing. A musical match-3 game.");
+  });
+
+  it("joins one, two and four kinds of help", () => {
+    const description = "A tool.";
+    expect(
+      getProjectSearchDescription({ description, helpTypes: ["code"] }),
+    ).toBe("Help needed: code. A tool.");
+    expect(
+      getProjectSearchDescription({
+        description,
+        helpTypes: ["code", "design"],
+      }),
+    ).toBe("Help needed: code and design. A tool.");
+    expect(
+      getProjectSearchDescription({
+        description,
+        helpTypes: ["code", "docs", "design", "testing"],
+      }),
+    ).toBe("Help needed: code, docs, design and testing. A tool.");
+  });
+
+  it("leaves the description alone when no help is listed", () => {
+    expect(
+      getProjectSearchDescription({ description: "A tool.", helpTypes: [] }),
+    ).toBe("A tool.");
   });
 });
 

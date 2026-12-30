@@ -9,7 +9,8 @@ import {
 } from "@/lib/og";
 import { ogFonts, ogLogoSrc } from "@/lib/og-assets";
 
-export const alt = `A project listed on ${siteName}`;
+// No `alt` export here: the page's generateMetadata sets openGraph.images
+// with alt text naming the project, which overrides this file's metadata.
 export const size = ogImageSize;
 export const contentType = ogImageContentType;
 
