@@ -8,8 +8,12 @@ import { metadata as privacy } from "@/app/privacy/page";
 import { generateMetadata } from "@/app/projects/[slug]/page";
 import { metadata as projects } from "@/app/projects/page";
 import { metadata as submitProject } from "@/app/submit-project/page";
-import { getProjectPath, getProjects } from "@/lib/projects";
-import { sharedOpenGraph, siteDescription } from "@/lib/site";
+import {
+  getProjectPath,
+  getProjects,
+  getProjectSearchDescription,
+} from "@/lib/projects";
+import { sharedOpenGraph, siteDescription, siteName } from "@/lib/site";
 
 const pages: [string, Metadata][] = [
   ["/", home],
@@ -38,14 +42,29 @@ describe("page metadata", () => {
     );
   });
 
-  it("leaves the preview image of a project page to its own file", async () => {
+  it("says a project is looking for contributors in search results", async () => {
     const project = getProjects()[0];
-    const { alternates, openGraph } = await generateMetadata({
+    const path = getProjectPath(project);
+    const title = `Contribute to ${project.name}`;
+    const description = getProjectSearchDescription(project);
+    const metadata = await generateMetadata({
       params: Promise.resolve({ slug: project.slug }),
       searchParams: Promise.resolve({}),
     });
-    expect(alternates?.canonical).toBe(getProjectPath(project));
-    expect(openGraph).toMatchObject({ url: getProjectPath(project) });
-    expect(openGraph).not.toHaveProperty("images");
+    expect(metadata.title).toEqual({ absolute: title });
+    expect(metadata.description).toBe(description);
+    expect(description.endsWith(project.description)).toBe(true);
+    expect(metadata.alternates?.canonical).toBe(path);
+    expect(metadata.openGraph).toMatchObject({
+      url: path,
+      title,
+      description,
+      images: {
+        url: `${path}/opengraph-image`,
+        width: 1200,
+        height: 630,
+        alt: `${project.name}, listed on ${siteName}`,
+      },
+    });
   });
 });

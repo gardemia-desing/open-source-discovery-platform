@@ -1,8 +1,14 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { ProjectDetails } from "@/components/ProjectDetails";
-import { getProjectBySlug, getProjectPath, getProjects } from "@/lib/projects";
-import { feedAlternates, openGraphWithoutImage } from "@/lib/site";
+import { ogImageSize } from "@/lib/og";
+import {
+  getProjectBySlug,
+  getProjectPath,
+  getProjects,
+  getProjectSearchDescription,
+} from "@/lib/projects";
+import { feedAlternates, openGraphWithoutImage, siteName } from "@/lib/site";
 
 export function generateStaticParams() {
   return getProjects().map((project) => ({ slug: project.slug }));
@@ -18,16 +24,27 @@ export async function generateMetadata({
   }
 
   const path = getProjectPath(project);
+  // Absolute, so the layout doesn't add the site name and push the longest
+  // title past what search results show. The page's h1 stays the name alone.
+  const title = `Contribute to ${project.name}`;
+  const description = getProjectSearchDescription(project);
 
   return {
-    title: project.name,
-    description: project.description,
+    title: { absolute: title },
+    description,
     alternates: { canonical: path, ...feedAlternates },
     openGraph: {
       ...openGraphWithoutImage,
       url: path,
-      title: project.name,
-      description: project.description,
+      title,
+      description,
+      // Point at this segment's opengraph-image file by address, so the alt
+      // text can name the project while the image is still made at build time.
+      images: {
+        url: `${path}/opengraph-image`,
+        ...ogImageSize,
+        alt: `${project.name}, listed on ${siteName}`,
+      },
     },
   };
 }

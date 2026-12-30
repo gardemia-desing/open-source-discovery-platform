@@ -43,3 +43,18 @@ export function getProjectBySlug(
 ): Project | undefined {
   return items.find((project) => project.slug === slug);
 }
+
+// Search results and link previews lead with the help a project needs, then
+// its own description unchanged: "Help needed: code, design and testing. …"
+export function getProjectSearchDescription(
+  project: Pick<Project, "description" | "helpTypes">,
+): string {
+  if (project.helpTypes.length === 0) {
+    return project.description;
+  }
+  const help =
+    project.helpTypes.length === 1
+      ? project.helpTypes[0]
+      : `${project.helpTypes.slice(0, -1).join(", ")} and ${project.helpTypes.at(-1)}`;
+  return `Help needed: ${help}. ${project.description}`;
+}
